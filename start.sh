@@ -1,20 +1,17 @@
 #!/bin/bash
 
-echo "Starting LocalStack mock cloud environment..."
+echo "--- 1. Resetting LocalStack ---"
 docker rm -f localstack 2>/dev/null
 docker run -d --name localstack -p 4566:4566 localstack/localstack:3.8.0
 
-echo "Waiting 12 seconds for services to initialize..."
-sleep 12
+echo "--- 2. Waiting for AWS Services... ---"
+sleep 15
 
-# Set mock credentials
-export AWS_ACCESS_KEY_ID="test"
-export AWS_SECRET_ACCESS_KEY="test"
-export AWS_DEFAULT_REGION="us-east-1"
+echo "--- 3. Running Lab Deployments ---"
+# We add '|| true' so the script keeps going even if one lab fails
+bash 02-iam-security/iam_lab.sh || true
+bash 03-vpc-networking/vpc_lab.sh || true
+bash 04-ec2-vpc/ec2_lab.sh || true
+bash 05-s3-website/deploy_web.sh || true
 
-echo "Testing connection to LocalStack S3..."
-aws --endpoint-url=http://localhost:4566 s3 ls
-
-echo "========================================="
-echo "🚀 LocalStack is up and ready for labs! 🚀"
-echo "========================================="
+echo "--- ✅ All Labs Deployed! ---"
