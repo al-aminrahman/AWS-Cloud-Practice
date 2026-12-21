@@ -1,1 +1,0 @@
-Hello from AWS Cloud Practice Repo!

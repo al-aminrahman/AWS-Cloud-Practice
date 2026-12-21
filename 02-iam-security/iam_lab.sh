@@ -1,13 +1,12 @@
 #!/bin/bash
 
-# Define a variable to shorten the command
 AWS="aws --endpoint-url=http://localhost:4566"
 
 echo "1. Creating IAM User 'junior-dev'..."
 $AWS iam create-user --user-name junior-dev
 
-echo "2. Creating a JSON policy file for S3 Read-Only access..."
-cat > s3_read_policy.json << 'JSON'
+echo "2. Creating JSON policy file..."
+cat > 02-iam-security/s3_read_policy.json << 'JSON'
 {
     "Version": "2012-10-17",
     "Statement": [
@@ -26,7 +25,7 @@ JSON
 echo "3. Publishing policy to AWS..."
 POLICY_ARN=$($AWS iam create-policy \
     --policy-name S3ReadOnlyAccess \
-    --policy-document file://s3_read_policy.json \
+    --policy-document file://02-iam-security/s3_read_policy.json \
     --query 'Policy.Arn' --output text)
 
 echo "Policy Created with ARN: $POLICY_ARN"
