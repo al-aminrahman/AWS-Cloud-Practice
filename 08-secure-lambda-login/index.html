@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Serverless Auth Portal</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: #1e293b; padding: 30px; border-radius: 12px; box-shadow: 0 10px 15px rgba(0,0,0,0.3); width: 350px; text-align: center; }
+        h2 { color: #38bdf8; margin-bottom: 20px; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #475569; background: #0f172a; color: white; border-radius: 6px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; margin-top: 10px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .btn-reg { background-color: #10b981; color: white; }
+        .btn-log { background-color: #3b82f6; color: white; }
+        button:hover { opacity: 0.9; }
+        #response-msg { margin-top: 15px; font-size: 14px; word-break: break-all; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>🔒 Cloud Auth Portal</h2>
+        <input type="email" id="email" placeholder="Enter your email" required>
+        <input type="password" id="password" placeholder="Enter your password" required>
+        
+        <button class="btn-reg" onclick="handleAuth('register')">Register</button>
+        <button class="btn-log" onclick="handleAuth('login')">Login</button>
+
+        <div id="response-msg"></div>
+    </div>
+
+    <script>
+        // ⚠️ REPLACE THIS URL WITH THE API ENDPOINT PRINTED BY YOUR DEPLOYMENT SCRIPT ⚠️
+        const API_BASE_URL = "http://localhost:4566/restapis/YOUR_API_ID/quagga/_user_request_";
+
+        async function handleAuth(action) {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const msgDiv = document.getElementById('response-msg');
+
+            if (!email || !password) {
+                msgDiv.style.color = "#f87171";
+                msgDiv.innerText = "⚠️ Please fill in both fields!";
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/${action}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    msgDiv.style.color = "#4ade80";
+                    msgDiv.innerText = data.message || "Success!";
+                } else {
+                    msgDiv.style.color = "#f87171";
+                    msgDiv.innerText = data.error || "An error occurred.";
+                }
+            } catch (err) {
+                msgDiv.style.color = "#f87171";
+                msgDiv.innerText = "❌ Failed to connect to backend API!";
+                console.error(err);
+            }
+        }
+    </script>
+</body>
+</html>
